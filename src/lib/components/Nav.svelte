@@ -287,9 +287,9 @@
 				onclick={onSoundToggle}
 			>
 				{#if soundPref.enabled}
-					<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+					<svg viewBox="0 0 16 16" width="0.9375rem" height="0.9375rem" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				{:else}
-					<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.5" /></svg>
+					<svg viewBox="0 0 16 16" width="0.9375rem" height="0.9375rem" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.5" /></svg>
 				{/if}
 			</button>
 			<button
@@ -303,8 +303,8 @@
 				<!-- Glyph comes from CSS keyed on `[data-theme]`, which the blocking `app.html` script
 				     has already set. Rendering it from the `theme` rune would show the dark-mode sun for
 				     one paint to every light-mode visitor. -->
-				<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.5"/></svg>
-				<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+				<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 16 16" width="0.9375rem" height="0.9375rem" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.5"/></svg>
+				<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 16 16" width="0.9375rem" height="0.9375rem" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
 			</button>
 		</div>
 

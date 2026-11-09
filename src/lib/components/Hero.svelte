@@ -718,7 +718,7 @@
 		right: clamp(2rem, 6vw, 5rem);
 		margin: 0;
 		font-family: var(--font-mono);
-		font-size: clamp(4.6px, 0.42vw, 6.4px);
+		font-size: clamp(0.2875rem, 0.42vw, 0.4rem); /* 4.6px to 6.4px at the default root size */
 		line-height: 1.05;
 		/* Monospace glyphs are about twice as tall as they are wide, which squeezes a portrait
 		   horizontally; extra tracking restores its proportions. */

@@ -277,6 +277,13 @@
 }
 
 html {
+	/* Big monitors. Everything is sized in rem, but the root never changed, so on a 4K or ultrawide
+	   screen the whole site stayed a 1376px column in the middle of acres of empty page. This grows
+	   the root with the screen: exactly the browser default (usually 16px) up to 1920x1080, then in
+	   proportion beyond that. It follows whichever of width and height is the limit, so a 3440x1440
+	   ultrawide is sized by its height instead of becoming a wall of giant type. `100%` as the floor
+	   keeps respecting a visitor's own text-size setting. */
+	font-size: max(100%, min(calc(100vw / 120), calc(100vh / 67.5)));
 	background: var(--bg);
 	scroll-behavior: smooth;
 	scroll-padding-top: 5rem;
@@ -291,7 +298,7 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-mono);
-	font-size: 16px;
+	font-size: 1rem;
 	line-height: 1.6;
 	min-height: 100svh;
 	overflow-x: clip;

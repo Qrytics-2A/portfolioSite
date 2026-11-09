@@ -378,10 +378,10 @@
 	.jb {
 		--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 		--spring: linear(0, 0.013 0.6%, 0.05 1.2%, 0.2 2.6%, 0.43 4.3%, 0.86 7.7%, 1.04 9.6%, 1.17 11.8%, 1.22 13.4%, 1.24 15%, 1.22 16.9%, 1.16 19.2%, 0.98 25%, 0.92 28%, 0.9 31%, 0.92 34.5%, 1.02 42%, 1.04 46%, 1.03 50%, 0.99 60%, 0.995 67%, 1.003 78%, 1);
-		--big: 104px;
+		--big: 6.5rem; /* 104px at the default root size */
 		position: fixed;
-		left: calc(12px + env(safe-area-inset-left, 0px));
-		bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+		left: calc(0.75rem + env(safe-area-inset-left, 0px));
+		bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 		z-index: 1000;
 		width: var(--big);
 		height: var(--big);
@@ -828,7 +828,7 @@
 
 	@media (max-width: 480px) {
 		.jb {
-			--big: 88px;
+			--big: 5.5rem; /* 88px at the default root size */
 		}
 	}
 

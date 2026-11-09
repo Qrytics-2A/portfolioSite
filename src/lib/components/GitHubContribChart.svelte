@@ -774,7 +774,7 @@
 <style>
 	.github-chart {
 		padding: 0 clamp(1.25rem, 4vw, 3rem) 0;
-		--cell: 11px;
+		--cell: 0.6875rem; /* 11px at the default root size */
 		--week-gap: 3px;
 		--day-gap: 2px;
 
@@ -1172,7 +1172,7 @@
 		   triggering back-navigation. */
 		overscroll-behavior-x: contain;
 		max-width: 100%;
-		--cell: clamp(7px, 2.2vw, 11px);
+		--cell: clamp(0.4375rem, 2.2vw, 0.6875rem); /* 7px to 11px at the default root size */
 		--week-gap: 2px;
 	}
 
