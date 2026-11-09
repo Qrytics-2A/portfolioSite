@@ -163,6 +163,13 @@
 		const gap = Math.min(groups[i - 1] ? g.v - groups[i - 1].v : Infinity, groups[i + 1] ? groups[i + 1].v - g.v : Infinity);
 		return Math.min(100, (gap / span) * 100);
 	};
+	// Month ticks are taller the more projects started in them. Square-root scaled: counts run from 1
+	// to 18, and a straight proportion would leave the one-project months as barely-there slivers.
+	const MIN_TICK_REM = 0.5;
+	const MAX_TICK_REM = 2.75; // the ruler is 3.125rem tall
+	const biggest = Math.max(...groups.map((g) => g.items.length));
+	const tickRem = (n: number) =>
+		biggest > 1 ? MIN_TICK_REM + (MAX_TICK_REM - MIN_TICK_REM) * Math.sqrt((n - 1) / (biggest - 1)) : 1.25;
 	const monthTitle = (g: Group) => `${MONTH_NAMES[g.month]} ${g.year}`;
 	const countLabel = (n: number) => `${n} project${n === 1 ? '' : 's'}`;
 	const nextMonth = (g: Group) => (g.month === 11 ? `${MONTHS[0]} ${g.year + 1}` : `${MONTHS[g.month + 1]} ${g.year}`);
@@ -373,7 +380,7 @@
 							<button
 								type="button"
 								class="ruler__hit"
-								style="left:{pos(g.v)}%; width:min(32px, {hitPct(gi)}%)"
+								style="left:{pos(g.v)}%; width:min(32px, {hitPct(gi)}%); --h:{tickRem(g.items.length).toFixed(2)}rem; --hh:min({(tickRem(g.items.length) + 0.5).toFixed(2)}rem, 3.125rem)"
 								aria-label="{monthTitle(g)}, {countLabel(g.items.length)}. Zoom in."
 								bind:this={markEls[g.key]}
 								onclick={() => zoomIn(g)}
@@ -825,14 +832,14 @@
 		left: 50%;
 		bottom: 0;
 		width: 2px;
-		height: 1.25rem;
+		height: var(--h, 1.25rem);
 		margin-left: -1px;
 		background: var(--accent-2);
 		transition: height 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 	}
 	.ruler__hit:hover::before,
 	.ruler__hit:focus-visible::before {
-		height: 2rem;
+		height: var(--hh, 2rem);
 		background: color-mix(in srgb, var(--accent-2) 55%, #fff);
 		box-shadow: 0 0 6px 1px color-mix(in srgb, var(--accent-2) 70%, transparent);
 	}
