@@ -56,7 +56,7 @@
 	}
 
 	.shell {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		padding: 0 clamp(1rem, 4vw, 3rem);
 	}
@@ -118,6 +118,13 @@
 	@media (min-width: 1100px) {
 		.grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	/* Six toys: three across fills a laptop, six across fills a monitor. */
+	@media (min-width: 2200px) {
+		.grid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 

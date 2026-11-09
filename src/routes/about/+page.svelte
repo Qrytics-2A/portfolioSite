@@ -197,7 +197,7 @@
 	}
 
 	.shell {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 	}
 
@@ -234,6 +234,18 @@
 		.grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 1.25rem;
+		}
+	}
+
+	@media (min-width: 2200px) {
+		.grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 3000px) {
+		.grid {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 

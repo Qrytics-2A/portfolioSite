@@ -117,7 +117,7 @@
 	}
 
 	.currently__inner {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 	}
 

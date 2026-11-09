@@ -151,7 +151,7 @@
 	}
 
 	.shell {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 	}
 
@@ -220,6 +220,18 @@
 	@media (min-width: 1100px) {
 		.game-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 2200px) {
+		.game-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 3000px) {
+		.game-grid {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 

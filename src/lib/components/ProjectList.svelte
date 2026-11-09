@@ -68,7 +68,7 @@
 	}
 
 	.shell {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		padding: 0 clamp(1.25rem, 4vw, 3rem);
 		padding-bottom: clamp(1rem, 2.5vw, 2rem);
@@ -145,6 +145,20 @@
 		.grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 1.25rem;
+		}
+	}
+
+	/* Wide monitors: the page is wider than 1376px, so the grid adds columns instead of stretching
+	   three cards across it. After the 1100px rule on purpose, so it wins. Must match `columns` in
+	   routes/projects/+page.svelte. The home-page trio keeps its lead-plus-two shape. */
+	@media (min-width: 2200px) {
+		.grid:not(.grid--lead) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 3000px) {
+		.grid:not(.grid--lead) {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 </style>

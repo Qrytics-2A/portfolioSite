@@ -154,7 +154,7 @@
 		justify-content: center;
 		color: var(--muted);
 		font-size: 0.9375rem;
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		font-family: var(--font-mono);
 	}

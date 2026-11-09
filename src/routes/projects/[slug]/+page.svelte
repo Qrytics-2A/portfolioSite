@@ -308,7 +308,7 @@ padding-top: 1.5rem;
 .shell {
 /* Same width as the /projects grid and the home page (86rem). It was 56rem, which left the card
    800px wide on a 1440px screen with ~320px of empty page on each side. */
-max-width: 86rem;
+max-width: var(--page-max);
 margin: 0 auto;
 padding: clamp(1.25rem, 4vw, 3rem);
 }
@@ -385,6 +385,37 @@ flex-shrink: 0;
 padding: 1.25rem;
 display: grid;
 gap: 1rem;
+}
+
+/* Wide monitors: one 3000px-wide screenshot over 300-character text lines is unreadable, so the
+   card becomes two columns. The title bar spans both, the screenshot or video sits on the left and
+   the write-up on the right, and the text keeps a comfortable line length. Reading order is
+   unchanged (title, media, text). */
+@media (min-width: 2200px) {
+	.card {
+		/* `clip`, not `hidden`: hidden makes the card a scroll container, which stops the sticky
+		   screenshot from sticking. */
+		overflow: clip;
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		align-items: start;
+	}
+
+	.card > .termbar {
+		grid-column: 1 / -1;
+	}
+
+	.card > :global(.media) {
+		grid-column: 1;
+		position: sticky;
+		top: 5rem;
+		border-bottom: 0;
+		border-right: 1px solid var(--border-2);
+	}
+
+	.card > .content {
+		grid-column: 2;
+	}
 }
 
 .meta-row {

@@ -114,18 +114,24 @@
 	let columns = $state(1);
 
 	$effect(() => {
+		const mqXXL = window.matchMedia('(min-width: 3000px)');
+		const mqXL = window.matchMedia('(min-width: 2200px)');
 		const mqWide = window.matchMedia('(min-width: 1100px)');
 		const mqMedium = window.matchMedia('(min-width: 720px)');
 
 		function updateColumns() {
-			columns = mqWide.matches ? 3 : mqMedium.matches ? 2 : 1;
+			columns = mqXXL.matches ? 5 : mqXL.matches ? 4 : mqWide.matches ? 3 : mqMedium.matches ? 2 : 1;
 		}
 
 		updateColumns();
+		mqXXL.addEventListener('change', updateColumns);
+		mqXL.addEventListener('change', updateColumns);
 		mqWide.addEventListener('change', updateColumns);
 		mqMedium.addEventListener('change', updateColumns);
 
 		return () => {
+			mqXXL.removeEventListener('change', updateColumns);
+			mqXL.removeEventListener('change', updateColumns);
 			mqWide.removeEventListener('change', updateColumns);
 			mqMedium.removeEventListener('change', updateColumns);
 		};
@@ -358,7 +364,7 @@
 	}
 
 	.intro {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem) 0;
 	}
@@ -484,14 +490,14 @@
 	}
 
 	.no-results {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 1.5rem auto 0;
 		padding: 0 clamp(1.25rem, 4vw, 3rem);
 		color: var(--muted);
 	}
 
 	.sort-row {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		padding: clamp(0.6rem, 1.4vw, 1rem) clamp(1.25rem, 4vw, 3rem) 0;
 		position: relative;

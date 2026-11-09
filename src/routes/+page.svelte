@@ -180,14 +180,27 @@
 		the expensive one carries `content-visibility: auto` so the browser skips its layout and paint
 		until it scrolls close, with `contain-intrinsic-size` holding the space in the meantime.
 	-->
-	<div class="deferred deferred--chart">
-		<GitHubContribChart years={contribYears} error={contribError} loading={contribLoading} />
+	<!--
+		On a wide monitor the chart and "currently building" stack in a left column and the timeline runs
+		down a right column, instead of each being stranded in a centred strip. DOM order is unchanged
+		(chart, building, timeline, certs), which is also the order they read in (left column top to
+		bottom, then the right column), so tab and reading order match. Below 2200px this wrapper does
+		nothing.
+	-->
+	<div class="band">
+		<div class="deferred deferred--chart band__chart">
+			<GitHubContribChart years={contribYears} error={contribError} loading={contribLoading} />
+		</div>
+		<div class="band__building">
+			<CurrentlyBuilding repos={recentRepos} error={recentReposError} loading={recentLoading} />
+		</div>
+		<div class="deferred deferred--timeline band__timeline">
+			<Timeline />
+		</div>
+		<div class="band__full">
+			<CertsTeaser />
+		</div>
 	</div>
-	<CurrentlyBuilding repos={recentRepos} error={recentReposError} loading={recentLoading} />
-	<div class="deferred deferred--timeline">
-		<Timeline />
-	</div>
-	<CertsTeaser />
 	<AboutMeTeaser />
 	<div class="deferred deferred--playground">
 		<Playground />
@@ -197,7 +210,7 @@
 
 <style>
 	.all-projects {
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: -0.5rem auto 0;
 		padding: 0 clamp(1.25rem, 4vw, 3rem) 1rem;
 		text-align: right;
@@ -212,6 +225,21 @@
 
 	.all-projects a:hover {
 		text-decoration: underline;
+	}
+
+	@media (min-width: 2200px) {
+		.band {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+			max-width: var(--page-max);
+			margin: 0 auto;
+		}
+
+		.band__chart { grid-column: 1; grid-row: 1; }
+		.band__building { grid-column: 1; grid-row: 2; }
+		.band__timeline { grid-column: 2; grid-row: 1 / span 2; }
+		.band__full { grid-column: 1 / -1; }
 	}
 
 	.page {

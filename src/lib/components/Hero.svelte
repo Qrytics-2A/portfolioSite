@@ -464,7 +464,7 @@
 		align-items: flex-start;
 		text-align: left;
 		min-height: 280px;
-		max-width: 86rem;
+		max-width: var(--page-max);
 		margin: 0 auto;
 		gap: 0;
 	}

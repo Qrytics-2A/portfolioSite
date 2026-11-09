@@ -460,7 +460,7 @@
 		justify-content: flex-end;
 		align-items: center;
 		gap: 0.5rem;
-		max-width: 86rem;
+		max-width: var(--page-max);
 		min-height: 2rem;
 		margin: 0 auto;
 		padding: 0.9rem clamp(1.25rem, 4vw, 3rem);
