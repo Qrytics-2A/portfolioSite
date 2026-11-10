@@ -20,8 +20,13 @@ async function main() {
 	// This avoids rate limiting / 403s when GitHub's default token is constrained.
 	const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 
+	// Search rather than `/users/:u/repos`, which can't exclude forks: with 300+ forks pushed recently the
+	// newest 100 were all forks and the `!r.fork` filter below emptied the feed. Keep in step with
+	// src/routes/api/github-recent/+server.ts.
+	const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+	const q = `user:${githubUser} fork:false pushed:>=${since}`;
 	const res = await fetch(
-		`https://api.github.com/users/${encodeURIComponent(githubUser)}/repos?sort=pushed&per_page=100`,
+		`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=100`,
 		{
 			headers: {
 				Accept: 'application/vnd.github+json',
@@ -52,8 +57,9 @@ async function main() {
 		process.exit(1);
 	}
 
-	const data = await res.json();
-	const repos = (Array.isArray(data) ? data : [])
+	const body = await res.json();
+	if (!Array.isArray(body?.items)) throw new Error('Unexpected GitHub search response shape.');
+	const repos = body.items
 		.filter((r) => !r.private && !r.fork)
 		.filter((r) => isWithinLastWeek(r.pushed_at))
 		.map((r) => ({
