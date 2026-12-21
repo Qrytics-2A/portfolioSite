@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SHA="$(git ls-remote https://github.com/Qrytics/rogueSwipe.git refs/heads/main | cut -f1)"
+          SHA="$(git ls-remote https://github.com/Qrytics-2A/rogueSwipe.git refs/heads/main | cut -f1)"
           if [ -z "$SHA" ]; then
             echo "Failed to resolve upstream SHA" >&2
             exit 1
