@@ -127,7 +127,7 @@
 [data-theme='light'] :where(.card, .video, .empty, .about-card, .game-card) {
 	background: var(--panel) !important;
 	border-color: var(--border) !important;
-	box-shadow: var(--shadow) !important;
+	box-shadow: none !important;
 }
 
 [data-theme='light'] .grid .card:hover {

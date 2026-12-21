@@ -9,7 +9,7 @@
 <section class="certs" id="certifications" aria-labelledby="certs-title">
 	<div class="certs__inner">
 		<header class="certs__head">
-			<h2 class="certs__title" id="certs-title">certifications</h2>
+			<h2 class="certs__title" id="certs-title">Certifications</h2>
 			<a class="certs__all" href="/certifications">see all {certifications.length} →</a>
 		</header>
 		<FeaturedCerts size={112} compact />
@@ -41,14 +41,11 @@
 
 	.certs__title {
 		margin: 0;
-		color: var(--accent);
-		font-size: 0.75rem;
-		letter-spacing: 0;
+		font: 500 clamp(1.6rem, 3vw, 2.35rem)/1.2 var(--font-text);
+		letter-spacing: -.035em;
+		color: var(--text);
 	}
 
-	:global([data-theme='light']) .certs__title {
-		color: var(--accent-text);
-	}
 
 	.certs__all {
 		display: inline-flex;

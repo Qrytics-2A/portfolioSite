@@ -124,8 +124,7 @@
 		position: relative;
 		z-index: 1;
 		border: 1px solid var(--border);
-		background: linear-gradient(180deg, color-mix(in srgb, var(--paper-white) 3%, transparent), transparent 52%), var(--panel);
-		box-shadow: 0 10px 26px color-mix(in srgb, var(--ink-black) 40%, transparent);
+		background: var(--panel);
 		overflow: hidden;
 		min-width: 0;
 		height: 100%;
@@ -143,8 +142,7 @@
 
 	.card:hover {
 		z-index: 2;
-		border-color: color-mix(in srgb, var(--accent) 25%, transparent);
-		box-shadow: 0 14px 36px color-mix(in srgb, var(--ink-black) 50%, transparent);
+		border-color: var(--accent);
 	}
 
 	/* Termbar */
@@ -197,62 +195,20 @@
 
 	.termbar__title {
 		margin: 0;
-		font-size: 0.875rem;
-		letter-spacing: 0.02em;
+		font-size: 1.05rem;
+		letter-spacing: -.02em;
 		color: color-mix(in srgb, var(--text) 90%, transparent);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
+		line-height: 1.25;
 		font-weight: 600;
 		min-width: 0;
 		flex: 1 1 auto;
 	}
 
-	/* Source badge */
 	.badge {
-		font-size: 0.75rem;
+		font: 400 .7rem var(--font-mono);
 		color: var(--muted);
-		border: 1px solid var(--border-2);
-		padding: 0.2rem 0.55rem;
-		background: color-mix(in srgb, var(--paper-white) 3%, transparent);
-		text-transform: lowercase;
-		white-space: nowrap;
-		flex-shrink: 0;
-	}
-
-	.badge[data-type='open-source'] {
-		border-color: color-mix(in srgb, var(--accent) 25%, transparent);
-		color: var(--accent-text);
-		background: color-mix(in srgb, var(--accent) 5%, transparent);
-	}
-
-	.badge[data-type='closed-source'] {
-		border-color: color-mix(in srgb, var(--accent-2) 22%, transparent);
-		color: var(--accent-2-text);
-		background: var(--panel);
-	}
-
-	.badge[data-type='community / ecosystem'] {
-		border-color: color-mix(in srgb, #654ff0 22%, transparent);
-		color: color-mix(in srgb, #836dff 92%, transparent);
-		background: color-mix(in srgb, #654ff0 5%, transparent);
-	}
-
-	.badge[data-type='multi-site'] {
-		border-color: color-mix(in srgb, #ff5b57 25%, transparent);
-		color: color-mix(in srgb, #ff7975 92%, transparent);
-		background: color-mix(in srgb, #ff5b57 5%, transparent);
-	}
-
-	/* The dark-mode text colours above are ~2.6:1 on the light panel; same hues, darker. */
-	:global([data-theme='light']) .badge[data-type='community / ecosystem'] {
-		color: #4c3bc2;
-		border-color: color-mix(in srgb, #4c3bc2 35%, transparent);
-	}
-
-	:global([data-theme='light']) .badge[data-type='multi-site'] {
-		color: #b42318;
-		border-color: color-mix(in srgb, #b42318 35%, transparent);
+		text-align: right;
 	}
 
 	/* Content */

@@ -239,8 +239,6 @@
 
 	.page {
 		position: relative;
-		/* No isolation: isolate — it created a stacking/compositing boundary that could leave
-		   centered header controls (search/terminal) unclickable on `/` in some Chromium builds. */
 	}
 
 	/* Same technique `ProjectList.svelte` already uses. `contain-intrinsic-size` is a per-section

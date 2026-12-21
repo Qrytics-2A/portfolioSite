@@ -5,16 +5,16 @@
 	<section class="section">
 		<div class="shell">
 			<header class="header">
-				<h1 class="title">resume</h1>
+				<h1 class="title">Résumé</h1>
 				<p class="subtitle">
-					Embedded view of my current resume. If the viewer doesn’t load, you can open it directly
+					Open my résumé
 					<a
 						href="https://drive.google.com/file/d/1N_JbJgcBEc2B89T1k33NA2s_UPsuVoI0/view?usp=sharing"
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						on Google Drive ↗
-					</a>.
+						in Google Drive ↗
+					</a>
 				</p>
 				<!-- The embedded viewer is cramped on a phone and has no obvious download control, so the
 				     two things people actually want from a resume page get their own buttons. -->
@@ -103,12 +103,10 @@
 	}
 
 	.title {
-		margin: 0 0 0.35rem;
-		font-family: var(--font-mono);
-		font-size: clamp(1.35rem, 3.2vw, 1.9rem);
-		letter-spacing: 0.02em;
+		margin: 0 0 1rem;
+		font: 600 clamp(2.6rem, 5vw, 4.5rem)/1.05 var(--font-text);
+		letter-spacing: -.055em;
 		color: var(--text);
-		text-transform: lowercase;
 	}
 
 	.subtitle {
