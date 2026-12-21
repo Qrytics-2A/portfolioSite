@@ -1,4 +1,5 @@
-import { json } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
+import { base } from '$app/paths';
 import { getGithubUser } from '$lib/utils/githubUser';
 import { env } from '$env/dynamic/private';
 
@@ -55,9 +56,8 @@ let lastGood: Result | null = null;
 
 async function fetchRecent(): Promise<Result> {
 	const githubUser = getGithubUser();
-	// Everything else in the repo prefers GH_TOKEN; this route only read GITHUB_TOKEN, so with
-	// only GH_TOKEN configured it ran anonymously at 60 req/hr per egress IP.
-	const token = env.GH_TOKEN || env.GITHUB_TOKEN;
+	// Public repositories need no account credential. Keep the inherited Vercel token out of this request.
+	const token = env.VERCEL ? env.PORTFOLIO_GITHUB_TOKEN : env.GH_TOKEN || env.GITHUB_TOKEN;
 
 	try {
 		const res = await fetch(

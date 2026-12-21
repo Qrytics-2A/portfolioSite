@@ -1,4 +1,5 @@
-import { json } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
+import { base } from '$app/paths';
 import { getGithubUser } from '$lib/utils/githubUser';
 import { env } from '$env/dynamic/private';
 import {
@@ -135,16 +136,7 @@ async function fetchYear(year: number, token: string, githubUser: string): Promi
 	return { year, totalContributions: normalized.totalContributions, weeks: normalized.weeks };
 }
 
-async function buildPayload(currentYear: number): Promise<GithubContribResponse> {
-	const token = env.GH_TOKEN || env.GITHUB_TOKEN;
-	if (!token) {
-		return {
-			currentYear,
-			years: buildFallbackYears(currentYear),
-			error: 'Missing GH_TOKEN/GITHUB_TOKEN for live contribution fetch.'
-		};
-	}
-
+async function buildPayload(currentYear: number, token: string): Promise<GithubContribResponse> {
 	const githubUser = getGithubUser();
 	const yearRange = Array.from({ length: YEAR_SPAN }, (_, i) => currentYear - i);
 
@@ -173,6 +165,9 @@ async function buildPayload(currentYear: number): Promise<GithubContribResponse>
 }
 
 export const GET = async ({ setHeaders }) => {
+	// The scheduled GitHub workflow supplies the calendar without a personal token.
+	const token = env.VERCEL ? env.PORTFOLIO_GITHUB_TOKEN : env.GH_TOKEN || env.GITHUB_TOKEN;
+	if (!token) redirect(307, base + '/github-contrib.json');
 	const currentYear = new Date().getUTCFullYear();
 	const ttl = cachedIsError ? ERROR_CACHE_MS : CACHE_MS;
 
@@ -180,7 +175,7 @@ export const GET = async ({ setHeaders }) => {
 	if (cachedAtMs !== null && cachedPayload !== null && Date.now() - cachedAtMs < ttl) {
 		payload = cachedPayload;
 	} else {
-		inFlight ??= buildPayload(currentYear).then((result) => {
+		inFlight ??= buildPayload(currentYear, token).then((result) => {
 			cachedAtMs = Date.now();
 			// Errors still get the short TTL, so a recovered GitHub is noticed within a minute — but
 			// what is *served* during that minute is the last good data when there is any.

@@ -1,5 +1,14 @@
 # portfolioSite
 
+## Working on the live portfolio
+
+Production builds from `Qrytics-2A/portfolioSite` on `main` through Vercel’s `gmail3/portfolio-site` project. Cloudflare manages DNS. Use the Codex preview and check actions or run `npm ci`, then `npm run dev`. Run `npm run check` and `npm run build` before pushing. On Windows, use `$env:ADAPTER='node'` for a local build without symlink privileges.
+
+The GitHub data workflow refreshes the committed calendar and repository snapshots every six hours. Vercel uses that calendar and the public repository API by default. Only `PORTFOLIO_GITHUB_TOKEN` enables authenticated runtime queries on Vercel. No personal token is required. The Node deployment still accepts `GH_TOKEN` or `GITHUB_TOKEN`.
+
+Edit the portrait in `scripts/head-frames/frames` and rebuild with `npm run build:head-frames`. Jaw shading is applied by the generator. The duck lives in `src/lib/components/toys/Duck.svelte`.
+
+
 > **Live site:** [mario-belmonte.com](https://mario-belmonte.com/)
 
 A statically-generated developer portfolio built with **SvelteKit 2**, **Svelte 5**, and **TypeScript** — featuring a dark terminal aesthetic, case-study project pages, a GitHub contributions chart, a live GitHub activity feed, a career timeline, and a full-text project search. It's basically a résumé with better syntax highlighting.
