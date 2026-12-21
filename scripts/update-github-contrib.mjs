@@ -21,20 +21,6 @@ function isRecord(value) {
 	return typeof value === 'object' && value !== null;
 }
 
-function buildFallbackYears(currentYear) {
-	return Array.from({ length: YEAR_SPAN }, (_, i) => ({
-		year: currentYear - i,
-		weeks: [],
-		totalContributions: 0
-	}));
-}
-
-async function writeFallbackPayload(outPath, currentYear, error) {
-	// No pretty-printing: this file is served verbatim to browsers as the static fallback, and the
-	// indentation alone accounted for 156 KB of the 275 KB it used to ship.
-	await fs.writeFile(outPath, JSON.stringify({ error, currentYear, years: buildFallbackYears(currentYear) }));
-}
-
 function normalizeCalendar(calendar) {
 	if (!isRecord(calendar)) throw new Error('Missing contribution calendar data');
 	const weeksRaw = Array.isArray(calendar.weeks) ? calendar.weeks : [];
@@ -81,33 +67,18 @@ async function main() {
 		process.exit(1);
 	}
 
-	// Private/restricted contributions are only available to the authenticated user.
-	// Using `viewer` (instead of `user(login: ...)`) ensures the token owner can see them.
-	const queryAttempts = [
-		{
-			label: 'viewer',
-			query: `
-				query($from: DateTime!, $to: DateTime!) {
-					viewer {
-						login
-						contributionsCollection(from: $from, to: $to) {
-							contributionCalendar {
-								totalContributions
-								weeks {
-									contributionDays {
-										date
-										contributionCount
-									}
-								}
-							}
-							hasAnyRestrictedContributions
-							earliestRestrictedContributionDate
-						}
+	const query = `
+		query($login: String!, $from: DateTime!, $to: DateTime!) {
+			user(login: $login) {
+				contributionsCollection(from: $from, to: $to) {
+					contributionCalendar {
+						totalContributions
+						weeks { contributionDays { date contributionCount } }
 					}
 				}
-			`
+			}
 		}
-	];
+	`;
 
 	// Use UTC years to keep ranges stable regardless of server time zone.
 	const currentYear = new Date().getUTCFullYear();
@@ -126,56 +97,21 @@ async function main() {
 		const from = fromDate.toISOString();
 		const to = toDate.toISOString();
 
-		let json = null;
-		let lastError = null;
-
-		for (const attempt of queryAttempts) {
-			const res = await fetch('https://api.github.com/graphql', {
-				method: 'POST',
-				headers: {
-					Accept: 'application/vnd.github+json',
-					'User-Agent': 'portfolioSite',
-					Authorization: `Bearer ${token}`
-				},
-				body: JSON.stringify({
-					query: attempt.query,
-					variables: { from, to }
-				})
-			});
-
-			json = await res.json();
-			if (res.ok && !json?.errors?.length) break;
-
-			lastError = json?.errors?.[0]?.message ?? `GitHub GraphQL request failed (${res.status})`;
+		const res = await fetch('https://api.github.com/graphql', {
+			method: 'POST',
+			headers: {
+				Accept: 'application/vnd.github+json',
+				'User-Agent': 'portfolioSite',
+				Authorization: `Bearer ${token}`
+			},
+			body: JSON.stringify({ query, variables: { login: githubUser, from, to } }),
+			signal: AbortSignal.timeout(8000)
+		});
+		const json = await res.json();
+		if (!res.ok || json.errors?.length) {
+			throw new Error(json.errors?.[0]?.message ?? 'GitHub GraphQL request failed');
 		}
-
-		if (!json || json?.errors?.length) {
-			const message = lastError ?? 'GitHub GraphQL request failed';
-			await writeFallbackPayload(outPath, currentYear, message);
-			return;
-		}
-
-		const viewer = json?.data?.viewer;
-		if (!viewer) {
-			await writeFallbackPayload(outPath, currentYear, 'Missing viewer data');
-			return;
-		}
-
-		// If the token owner doesn't match the profile username, we can still render,
-		// but it likely means the chart is being generated for the wrong account.
-		if (viewer.login && viewer.login !== githubUser) {
-			// Continue, but make the issue visible in the output.
-			// (We don't hard-fail because users might still want token owner data.)
-			console.warn(`GitHubContribChart: token viewer login (${viewer.login}) != profile github (${githubUser}).`);
-		}
-
-		const collection = viewer?.contributionsCollection;
-		const calendar = collection?.contributionCalendar;
-		if (!collection || !calendar) {
-			await writeFallbackPayload(outPath, currentYear, 'Missing contributionsCollection data');
-			return;
-		}
-
+		const calendar = json.data?.user?.contributionsCollection?.contributionCalendar;
 		const normalized = normalizeCalendar(calendar);
 
 		years.push({
@@ -188,12 +124,8 @@ async function main() {
 	await fs.writeFile(outPath, JSON.stringify({ currentYear, years }));
 }
 
-main().catch(async (e) => {
-	const repoRoot = process.cwd();
-	const outPath = path.join(repoRoot, 'static/github-contrib.json');
-	const message = e instanceof Error ? e.message : 'Failed to update GitHub contributions.';
-	const currentYear = new Date().getUTCFullYear();
-	await writeFallbackPayload(outPath, currentYear, message);
-	process.exit(1);
+// Keep the last complete calendar if either year could not be fetched.
+main().catch((error) => {
+	console.error('[github-contrib]', error.message);
+	process.exitCode = 1;
 });
-

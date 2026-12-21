@@ -72,9 +72,8 @@ function normalizeCalendar(calendar: unknown): {
 }
 
 const CONTRIB_QUERY = `
-	query($from: DateTime!, $to: DateTime!) {
-		viewer {
-			login
+	query($login: String!, $from: DateTime!, $to: DateTime!) {
+		user(login: $login) {
 			contributionsCollection(from: $from, to: $to) {
 				contributionCalendar {
 					totalContributions
@@ -113,14 +112,14 @@ async function fetchYear(year: number, token: string, githubUser: string): Promi
 		},
 		body: JSON.stringify({
 			query: CONTRIB_QUERY,
-			variables: { from: fromDate.toISOString(), to: toDate.toISOString() }
+			variables: { login: githubUser, from: fromDate.toISOString(), to: toDate.toISOString() }
 		}),
 		// Without this a hung GitHub socket pins the lambda until the platform timeout.
 		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
 	});
 
 	const body = (await res.json()) as {
-		data?: { viewer?: { login?: string; contributionsCollection?: { contributionCalendar?: unknown } } };
+		data?: { user?: { contributionsCollection?: { contributionCalendar?: unknown } } };
 		errors?: { message?: string }[];
 	};
 
@@ -128,15 +127,9 @@ async function fetchYear(year: number, token: string, githubUser: string): Promi
 		throw new Error(body.errors?.[0]?.message ?? `GitHub GraphQL failed (${res.status})`);
 	}
 
-	const viewer = body.data?.viewer;
-	const calendar = viewer?.contributionsCollection?.contributionCalendar;
+	const profileUser = body.data?.user;
+	const calendar = profileUser?.contributionsCollection?.contributionCalendar;
 	if (!calendar) throw new Error('Missing contribution calendar in GitHub response.');
-
-	if (viewer?.login && viewer.login !== githubUser) {
-		console.warn(
-			`[github-contrib] token owner "${viewer.login}" differs from profile user "${githubUser}"; using token owner's contributions.`
-		);
-	}
 
 	const normalized = normalizeCalendar(calendar);
 	return { year, totalContributions: normalized.totalContributions, weeks: normalized.weeks };
