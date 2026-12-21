@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { projects } from '$lib/data/projects';
-	import { profile } from '$lib/data/profile';
+	import { base } from '$app/paths';
 	import {
 		loadContrib,
 		loadRecent,
@@ -9,13 +9,10 @@
 		type RecentRepo
 	} from '$lib/utils/githubData';
 	import Hero from '$lib/components/Hero.svelte';
-	import AboutMeTeaser from '$lib/components/AboutMeTeaser.svelte';
-	import ProjectList from '$lib/components/ProjectList.svelte';
-	import ReviewCta from '$lib/components/ReviewCta.svelte';
 	import CurrentlyBuilding from '$lib/components/CurrentlyBuilding.svelte';
 	import Timeline from '$lib/components/Timeline.svelte';
 	import GitHubContribChart from '$lib/components/GitHubContribChart.svelte';
-	import Playground from '$lib/components/toys/Playground.svelte';
+	import Duck from '$lib/components/toys/Duck.svelte';
 	import CertsTeaser from '$lib/components/certs/CertsTeaser.svelte';
 	import { getSessionItem, removeSessionItem } from '$lib/utils/safeStorage';
 
@@ -167,33 +164,34 @@
 
 <div class="page">
 	<Hero />
-	<section id="top-projects" aria-label="Projects">
-		<ProjectList items={topProjects} compactBottom balanceLead />
-		<!-- The top three are a curated slice of ~40; without this the only way to the rest was the nav. -->
-		<p class="all-projects"><a href="/projects">view all {projects.length} projects →</a></p>
+	<section class="shell work" id="top-projects">
+		<div class="heading">
+			<h2>Selected work</h2>
+			<a href="{base}/projects">All {projects.length} projects →</a>
+		</div>
+		{#each topProjects as project}
+			<a class="project" href="{base}/projects/{project.slug}">
+				<img src={project.poster ?? project.image} alt="" width="240" height="126" />
+				<div>
+					<h3>{project.title}</h3>
+					<p>{project.subtitle}</p>
+				</div>
+				<time>{project.startYear}</time>
+				<span aria-hidden="true">↗</span>
+			</a>
+		{/each}
 	</section>
-	<!--
-		These used to live behind an `{#if nonCriticalReady}` gate flipped in `requestIdleCallback`,
-		with a flat `60vh` spacer standing in for five sections of wildly different heights — so
-		hydration snapped the whole page and cascaded scroll shifts. They are now always rendered
-		(which also means they exist in the prerendered HTML, for crawlers as much as for users), and
-		the expensive one carries `content-visibility: auto` so the browser skips its layout and paint
-		until it scrolls close, with `contain-intrinsic-size` holding the space in the meantime.
-	-->
-	<!--
-		On a wide monitor the chart and "currently building" stack in a left column and the timeline runs
-		down a right column, instead of each being stranded in a centred strip. DOM order is unchanged
-		(chart, building, timeline, certs), which is also the order they read in (left column top to
-		bottom, then the right column), so tab and reading order match. Below 2200px this wrapper does
-		nothing.
-	-->
 	<div class="band">
-		<div class="deferred deferred--chart band__chart">
-			<GitHubContribChart years={contribYears} error={contribError} loading={contribLoading} />
-		</div>
-		<div class="band__building">
-			<CurrentlyBuilding repos={recentRepos} error={recentReposError} loading={recentLoading} />
-		</div>
+		{#if contribYears.some(year => year.weeks.length > 0) && !contribError}
+			<div class="deferred deferred--chart band__chart">
+				<GitHubContribChart years={contribYears} error={contribError} loading={contribLoading} />
+			</div>
+		{/if}
+		{#if recentRepos.length}
+			<div class="band__building">
+				<CurrentlyBuilding repos={recentRepos} error={recentReposError} loading={recentLoading} />
+			</div>
+		{/if}
 		<div class="deferred deferred--timeline band__timeline">
 			<Timeline />
 		</div>
@@ -201,32 +199,29 @@
 			<CertsTeaser />
 		</div>
 	</div>
-	<AboutMeTeaser />
-	<div class="deferred deferred--playground">
-		<Playground />
-	</div>
-	<ReviewCta />
+	<div class="shell" id="duck"><Duck /></div>
 </div>
 
 <style>
-	.all-projects {
-		max-width: var(--page-max);
-		margin: -0.5rem auto 0;
-		padding: 0 clamp(1.25rem, 4vw, 3rem) 1rem;
-		text-align: right;
-		font-size: 0.875rem;
+	.heading, .project { display:flex; align-items:center; gap:clamp(1rem,3vw,2.5rem); border-top:1px solid var(--border); padding:1.5rem 0; }
+	.heading { justify-content:space-between; align-items:baseline; }
+	h2 { font-size:clamp(1.6rem,3vw,2.35rem); font-weight:500; }
+	.heading a, time { font:500 .82rem var(--font-mono); }
+	.heading a { color:var(--accent); }
+	.project { text-decoration:none; color:var(--text); }
+	.project:hover h3, span { color:var(--accent); }
+	.project img { width:22%; height:auto; aspect-ratio:1.9; object-fit:cover; border:1px solid var(--border); }
+	h3 { font-size:clamp(1.3rem,2vw,1.85rem); font-weight:500; line-height:1.2; }
+	.project p { color:var(--muted); margin-top:.45rem; }
+	time { margin-left:auto; color:var(--muter); }
+	span { font-size:1.55rem; }
+	.work { margin-bottom:3rem; }
+	@media(max-width:650px) {
+		.project { display:grid; grid-template-columns:1fr auto; }
+		.project img { grid-column:1/-1; width:100%; }
+		time { display:none; }
+		.heading a { font-size:.7rem; }
 	}
-
-	.all-projects a {
-		display: inline-block;
-		padding: 0.6rem 0;
-		text-decoration: none;
-	}
-
-	.all-projects a:hover {
-		text-decoration: underline;
-	}
-
 	@media (min-width: 2200px) {
 		.band {
 			display: grid;
@@ -269,18 +264,5 @@
 		contain-intrinsic-size: auto 1100px;
 	}
 
-	/* Measured: 2048px at 390, 1401px at 800, 1108px at 1440. */
-	.deferred--playground {
-		contain-intrinsic-size: auto 2000px;
-	}
-
-	@media (min-width: 901px) {
-		.deferred--playground {
-			contain-intrinsic-size: auto 1110px;
-		}
-
-		.deferred--timeline {
-			contain-intrinsic-size: auto 620px;
-		}
-	}
+	@media (min-width:901px) { .deferred--timeline { contain-intrinsic-size:auto 620px; } }
 </style>

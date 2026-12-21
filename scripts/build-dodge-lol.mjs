@@ -15,7 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const TMP = join(ROOT, '.tmp-dodge-lol');
 const STATIC_OUT = join(ROOT, 'static', 'games', 'dodgeLoL');
-const ZIP_URL = 'https://github.com/Qrytics/dodgeLoL/archive/refs/heads/main.zip';
+const ZIP_URL = 'https://github.com/Qrytics-2A/dodgeLoL/archive/refs/heads/main.zip';
 const BASE_PATH = '/games/dodgeLoL/';
 
 function run(cmd, cwd = ROOT) {

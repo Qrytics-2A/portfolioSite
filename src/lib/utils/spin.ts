@@ -28,10 +28,10 @@ export const DEFAULT_SPIN: SpinOptions = {
 const TAU = Math.PI * 2;
 const wrap = (a: number) => ((a % TAU) + TAU) % TAU;
 
-export function createSpin(options: Partial<SpinOptions> = {}) {
+export function createSpin(options: Partial<SpinOptions> = {}, initialAngle = 0) {
 	const o = { ...DEFAULT_SPIN, ...options };
 
-	let angle = 0;
+	let angle = wrap(initialAngle);
 	let velocity = o.idleSpeed;
 	let dragging = false;
 	let lastX = 0;

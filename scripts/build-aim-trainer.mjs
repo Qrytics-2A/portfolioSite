@@ -15,7 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const TMP = join(ROOT, '.tmp-aim-trainer');
 const STATIC_OUT = join(ROOT, 'static', 'games', 'aimTrainer');
-const ZIP_URL = 'https://github.com/Qrytics/aimTrainer/archive/refs/heads/main.zip';
+const ZIP_URL = 'https://github.com/Qrytics-2A/aimTrainer/archive/refs/heads/main.zip';
 
 function run(cmd, cwd = ROOT) {
 	execSync(cmd, { cwd, stdio: 'inherit' });

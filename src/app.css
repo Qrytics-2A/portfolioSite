@@ -1,10 +1,3 @@
-/* Hallmark · shape: landing page · genre: modern-minimal · theme: custom (bench) · paper: white #ffffff on #f7faf9 · accent: teal #0b6e6a + vermilion #b83f12 · display: Martian Mono · body: Martian Mono
- * nav: sticky header, anchors · signature: a ruler readout under the hero showing years of work and project count · states: hover, focus-visible, active, disabled, loading, empty, error
- * axes: bone/mono/teal · posture: restrained · contrast: pass
- * Light instrument panel: hairlines and tonal fills, square, 12/14/17/20/24/50 scale, 4px spacing. Dark theme = the bench's dark wells. */
-/* ============================================================
-   CSS Custom Properties — thavlik.dev-inspired Design System
-   ============================================================ */
 :root {
 	/* Background layers */
 	--bg: #0b1a1b;
@@ -48,7 +41,7 @@
 
 	/* Typography — all monospace like thavlik.dev */
 	--font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-		--font-text: var(--font-mono);
+		--font-text: 'IBM Plex Sans', Arial, sans-serif;
 }
 
 /* ============================================================
@@ -281,7 +274,7 @@ html {
 	   and was the cap everywhere, which left a 4K or ultrawide screen as a narrow column with empty
 	   sides. Beyond a 1920px-wide screen the cap opens up, in step with the text size, up to 92% of
 	   the window, so the layout uses the monitor instead of floating in the middle of it. */
-	--page-max: 86rem;
+	--page-max: 76rem;
 	/* Big monitors. Everything is sized in rem, but the root never changed, so on a 4K or ultrawide
 	   screen the whole site stayed a 1376px column in the middle of acres of empty page. This grows
 	   the root with the screen: exactly the browser default (usually 16px) up to 1920x1080, then in
@@ -298,7 +291,7 @@ html {
 
 @media (min-width: 2200px) {
 	html {
-		--page-max: min(92vw, 150rem);
+		--page-max: min(86vw, 92rem);
 	}
 }
 
@@ -308,7 +301,7 @@ html {
 body {
 	background: var(--bg);
 	color: var(--text);
-	font-family: var(--font-mono);
+	font-family: var(--font-text);
 	font-size: 1rem;
 	line-height: 1.6;
 	min-height: 100svh;
@@ -513,3 +506,34 @@ label {
 	touch-action: manipulation;
 }
 
+
+:root {
+	--bg: #141619;
+	--panel: #1c2025;
+	--panel-2: #181b20;
+	--text: #f4f2ea;
+	--muted: #b6bcc5;
+	--muter: #999fa9;
+	--accent: #94afff;
+	--accent-text: var(--accent);
+}
+[data-theme='light'] {
+	--bg: #f8f7f2;
+	--panel: #fffefa;
+	--panel-2: #efeee9;
+	--border: #cccfcf;
+	--border-2: #ddded9;
+	--text: #181d25;
+	--muted: #474f5d;
+	--muter: #606774;
+	--accent: #2349bb;
+	--accent-text: var(--accent);
+}
+.shell {
+	width: 100%;
+	max-width: var(--page-max);
+	margin-inline: auto;
+	padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+body, main h1, main h2, main h3 { font-family: var(--font-text); }
+main h1, main h2, main h3 { letter-spacing: -.035em; }

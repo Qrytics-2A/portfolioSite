@@ -39,7 +39,7 @@ files.forEach((f, i) => {
 
 const problems = [];
 const warnings = [];
-const texts = files.map((f) => {
+const texts = files.map((f, index) => {
 	const raw = fs.readFileSync(path.join(framesDir, f), 'utf8').replace(/\r\n?/g, '\n');
 	const lines = raw.split('\n');
 	if (lines.length && lines[lines.length - 1] === '') lines.pop();
@@ -54,7 +54,26 @@ const texts = files.map((f) => {
 			if (line.includes('\t')) problems.push(`${f} row ${r + 1}: contains a tab; use spaces`);
 			const trimmed = line.replace(/\s+$/, '');
 			if (trimmed.length > COLS) problems.push(`${f} row ${r + 1}: ${trimmed.length} columns, the most allowed is ${COLS}`);
-			return trimmed.padEnd(COLS);
+			const row = trimmed.padEnd(COLS);
+			// Lighten the neck just under the jaw. Track the chin through the
+			// turn and fade the correction away behind the ears.
+			const angle = index * 2 * Math.PI / files.length;
+			const front = Math.max(0, Math.cos(angle));
+			const weight = Math.min(1, Math.max(0, 1 + 2 * Math.cos(angle)));
+			if (r < 42 || r > 53 || !weight) return row;
+			const chin = 44 + 16 * Math.sin(angle);
+			const shades = ' .:-=+*#%@';
+			return [...row].map((ch, x) => {
+				const distance = Math.abs(x - chin);
+				const jaw = 47.6 - distance * (0.27 - 0.09 * front);
+				const below = r - jaw;
+				if (below < 0 || distance > 17 || ch === ' ') return ch;
+				const fade = Math.min(1, (18 - distance) / 5, (54 - r) / 4);
+				const depth = weight * fade * (2.5 * Math.exp(-below / 1.8) + 1);
+				const shade = shades.indexOf(ch);
+				if (shade < 0) return ch;
+				return shades[Math.max(1, shade - Math.round(depth))];
+			}).join('');
 		})
 		.join('\n');
 });

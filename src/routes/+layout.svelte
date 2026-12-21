@@ -1,5 +1,8 @@
 <script lang="ts">
 	import '@fontsource-variable/jetbrains-mono/wght.css';
+	import '@fontsource/ibm-plex-sans/latin-400.css';
+	import '@fontsource/ibm-plex-sans/latin-500.css';
+	import '@fontsource/ibm-plex-sans/latin-600.css';
 	import '../app.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -8,15 +11,8 @@
 	import type { Project } from '$lib/data/projects';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import ScrollProgress from '$lib/components/ScrollProgress.svelte';
-	import MatrixOverlay from '$lib/components/MatrixOverlay.svelte';
 	import Toast from '$lib/components/Toast.svelte';
-	import Jukebox from '$lib/components/jukebox/Jukebox.svelte';
 	import { resetScrollLock } from '$lib/utils/scrollLock';
-	import { playSound } from '$lib/utils/sound';
-	import { setLocalItem, getLocalItem } from '$lib/utils/safeStorage';
-	import Secrets from '$lib/components/Secrets.svelte';
-	import { discover, overlays } from '$lib/utils/secrets.svelte';
 
 	let { children } = $props();
 
@@ -29,25 +25,6 @@
 	 * a project page", not an assumption that it always is.
 	 */
 	const seo = $derived(resolveSeo(page.url.pathname, (page.data as { project?: Project }).project));
-
-	let konamiSequence = [
-		'ArrowUp',
-		'ArrowUp',
-		'ArrowDown',
-		'ArrowDown',
-		'ArrowLeft',
-		'ArrowRight',
-		'ArrowLeft',
-		'ArrowRight',
-		'b',
-		'a'
-	];
-	/**
-	 * The last N keys, compared against the whole sequence on every press. This used to be a cursor
-	 * that reset to 0 on any mismatch, so a natural "↑ ↑ ↑ ↓ …" (one extra Up) could never match: the
-	 * third Up reset the cursor and the next Down didn't restart it.
-	 */
-	let konamiRecent: string[] = [];
 
 	beforeNavigate(() => {
 		resetScrollLock();
@@ -65,27 +42,6 @@
 		document.documentElement.classList.remove('instant-home-jump-pending');
 	});
 
-	$effect(() => {
-		function handleKonami(e: KeyboardEvent) {
-			const key = e.key.startsWith('Arrow') ? e.key : e.key.toLowerCase();
-			konamiRecent = [...konamiRecent, key].slice(-konamiSequence.length);
-
-			if (konamiRecent.join() === konamiSequence.join()) {
-				overlays.matrix = true;
-				playSound('game-start');
-				konamiRecent = [];
-				setLocalItem('konami-discovered', 'true');
-				discover('matrix');
-			}
-
-			if (e.key === 'Escape' && overlays.matrix) {
-				overlays.matrix = false;
-			}
-		}
-
-		window.addEventListener('keydown', handleKonami);
-		return () => window.removeEventListener('keydown', handleKonami);
-	});
 </script>
 
 <svelte:head>
@@ -131,7 +87,7 @@
 	{/if}
 </svelte:head>
 
-<ScrollProgress />
+
 <Nav />
 
 <main id="main">
@@ -147,12 +103,3 @@
 	rendered in the identical pixel position.
 -->
 <Toast />
-
-<!-- Here rather than in a page so the music outlives client-side navigation. -->
-<Jukebox />
-
-{#if overlays.matrix}
-	<MatrixOverlay onclose={() => (overlays.matrix = false)} />
-{/if}
-
-<Secrets />

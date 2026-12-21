@@ -28,7 +28,7 @@ export const profile: Profile = {
 	bio: "I graduated from Carnegie Mellon in May 2026 with a B.S. in Electrical and Computer Engineering, and I'm now an Associate Consultant at IBM. I build full-stack apps, IoT systems, and ML pipelines: from ESP32 firmware and FastAPI backends to React dashboards and Dockerized deployments. I've shipped a fintech budget planner with Plaid and XRPL at TartanHacks, an AI content-authentication system with steganography and PKI, and automation tools for Docker and smart-home rules engines. I also have hands-on experience in AV integration and security systems from internships at Smarter Integrations and Soluciones Entelequia. Fluent in Spanish.",
 	location: 'Pittsburgh, PA',
 	email: 'mario4.belmonte@gmail.com',
-	github: 'https://github.com/Qrytics',
+	github: 'https://github.com/Qrytics-2A',
 	linkedin: 'https://www.linkedin.com/in/mario-belmonte/',
 	skills: [
 		{

@@ -7,7 +7,7 @@
  *   --title "Example Project" ^
  *   --subtitle "Short descriptive subtitle" ^
  *   --tags "TypeScript,FastAPI,Docker" ^
- *   --repo "github.com/Qrytics/example" ^
+ *   --repo "github.com/Qrytics-2A/example" ^
  *   --dot "#84cc16" --accent1 "#84cc16" --accent2 "#65a30d" --textAccent "#bef264" --chipBg "#2b3d22"
  */
 

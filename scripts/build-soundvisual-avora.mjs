@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const TMP = join(ROOT, '.tmp-soundvisual-avora');
 const STATIC_OUT = join(ROOT, 'static', 'games', 'soundVisual-Avora');
-const ZIP_URL = 'https://github.com/Qrytics/soundVisual-Avora/archive/refs/heads/main.zip';
+const ZIP_URL = 'https://github.com/Qrytics-2A/soundVisual-Avora/archive/refs/heads/main.zip';
 
 function run(cmd, cwd = ROOT, env = {}) {
 	execSync(cmd, {

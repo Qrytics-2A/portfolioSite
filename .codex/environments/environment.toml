@@ -1,0 +1,21 @@
+version = 1
+name = "Mario Belmonte portfolio"
+
+[setup]
+script = """
+npm ci
+"""
+
+[[actions]]
+name = "Preview portfolio"
+icon = "run"
+command = """
+npm run dev -- --host 127.0.0.1
+"""
+
+[[actions]]
+name = "Check site"
+icon = "test"
+command = """
+npm run check
+"""

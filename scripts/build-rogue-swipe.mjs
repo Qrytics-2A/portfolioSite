@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const TMP = join(ROOT, '.tmp-rogue-swipe');
 const STATIC_OUT = join(ROOT, 'static', 'games', 'rogueSwipe');
-const ZIP_URL = 'https://github.com/Qrytics/rogueSwipe/archive/refs/heads/main.zip';
+const ZIP_URL = 'https://github.com/Qrytics-2A/rogueSwipe/archive/refs/heads/main.zip';
 
 function run(cmd, cwd = ROOT) {
 	execSync(cmd, { cwd, stdio: 'inherit' });

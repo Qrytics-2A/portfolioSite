@@ -60,14 +60,8 @@ async function fetchRecent(): Promise<Result> {
 	const token = env.GH_TOKEN || env.GITHUB_TOKEN;
 
 	try {
-		// Search, not `/users/:u/repos`: that endpoint can't exclude forks, so when the newest 100 pushes
-		// were all forks (this account has 300+) the post-fetch `!r.fork` filter emptied the list and the
-		// section read "no activity". `fork:false` + `pushed:` makes GitHub do the narrowing. The date is
-		// day-granular, so it is padded by a day and `isWithinLastWeek` below does the exact cut.
-		const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-		const q = `user:${githubUser} fork:false pushed:>=${since}`;
 		const res = await fetch(
-			`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=100`,
+			`https://api.github.com/users/${encodeURIComponent(githubUser)}/repos?sort=pushed&direction=desc&per_page=100`,
 			{
 				headers: {
 					Accept: 'application/vnd.github+json',
@@ -93,7 +87,7 @@ async function fetchRecent(): Promise<Result> {
 		// GitHub returns an object (not an array) on some 200s; the unchecked `as Repo[]` cast
 		// meant `.filter` threw a TypeError straight into the catch below.
 		const body: unknown = await res.json();
-		const data = (body as { items?: unknown } | null)?.items;
+		const data = body;
 		if (!Array.isArray(data)) {
 			return { repos: [], error: safeError('unexpected response shape', body) };
 		}

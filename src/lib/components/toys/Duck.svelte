@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import ToyCard from './ToyCard.svelte';
+	import { loadSoundPref, soundPref, toggleSound } from '$lib/utils/soundPref.svelte';
 	import { sfx } from '$lib/utils/synth';
 
 	/**
@@ -99,7 +99,7 @@
 	let last = 0;
 	let acc = 0;
 	let onScreen = false;
-	let reduced = false;
+	let reduced = $state(false);
 
 	// ── Pond ──────────────────────────────────────────────────────────────────
 	function surface(x: number, t: number): number {
@@ -156,7 +156,7 @@
 	function say() {
 		quip = QUIPS[quipIndex++ % QUIPS.length];
 		clearTimeout(quipTimer);
-		quipTimer = setTimeout(() => (quip = null), 3400);
+		quipTimer = setTimeout(() => (quip = null), 4800);
 	}
 
 	function squeeze() {
@@ -449,7 +449,7 @@
 		const n = Math.ceil(W / GAP) + 1;
 		h = new Float32Array(n);
 		v = new Float32Array(n);
-		duck.x = Math.min(Math.max(duck.x, 40), W - 40);
+		duck.x = view ? Math.min(Math.max(duck.x, 40), W - 40) : W / 2;
 		duck.y = waterY - BOTTOM + 12;
 		duck.vy = 0;
 		render(performance.now());
@@ -539,6 +539,7 @@
 	}
 
 	onMount(() => {
+		loadSoundPref();
 		reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		nextBlink = performance.now() + 1500;
 		resize();
@@ -570,7 +571,9 @@
 	const bubbleTop = $derived(view ? (view.y - 92 >= 6 ? view.y - 92 : view.y + 28) : 0);
 </script>
 
-<ToyCard n="06" title="debug duck" blurb="Squeeze for advice. Grab and fling it, or tap the water to throw bread." wide>
+<section aria-labelledby="duck-title">
+	<h2 id="duck-title">Debug duck</h2>
+	<p>{reduced ? 'Tap the duck for a debugging prompt.' : 'Tap the duck for advice, drag it into the air, or tap the water to feed it.'}</p>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="pond"
@@ -598,6 +601,9 @@
 					<stop offset="1" class="water-deep" />
 				</linearGradient>
 			</defs>
+			<circle cx={W * .78} cy={waterY - 54} r="23" fill="#f3aa56" />
+			<path d={`M0 ${waterY} Q${W*.18} ${waterY-90} ${W*.43} ${waterY-24} T${W} ${waterY-30} V${H} H0Z`} fill="var(--accent)" opacity=".1"/>
+			<path d={`M0 ${waterY-32} Q${W*.3} ${waterY+14} ${W*.6} ${waterY-18} T${W} ${waterY-14} V${H} H0Z`} fill="var(--accent)" opacity=".13"/>
 
 			{#if view}
 				<path class="water water--back" d={view.back} />
@@ -656,6 +662,12 @@
 
 				<path class="water water--front" fill="url(#{uid}-water)" d={view.front} />
 				<path class="surface" d={view.line} />
+				{#each [0,1,2,3,4,5,6] as i}
+					<ellipse cx={W*.78 + 5*Math.sin(i*4)} cy={waterY+9+i*9} rx={22-i*2} ry="1.3" fill="#ffcd86" opacity={.74-i*.08}/>
+				{/each}
+				{#if Math.abs(view.y - waterY) < 16}
+					<ellipse cx={view.x} cy={waterY+6} rx="38" ry="4" fill="none" stroke="white" opacity=".48" />
+				{/if}
 
 				{#each view.drops as p, i (i)}
 					<circle class="drop" cx={p.x} cy={p.y} r="1.8" />
@@ -684,13 +696,21 @@
 	</div>
 
 	<div class="toy-row">
-		<button type="button" class="toy-btn" onclick={quack}>quack</button>
-		<button type="button" class="toy-btn" onclick={() => throwBread()}>throw bread</button>
+		<button type="button" class="toy-btn" onclick={quack}>Quack</button>
+		<button type="button" class="toy-btn" onclick={() => throwBread()}>Throw bread</button>
+		<button type="button" aria-pressed={soundPref.enabled} onclick={() => toggleSound()}>Sound {soundPref.enabled ? 'on' : 'off'}</button>
 		<span class="stats"><b>{squeaks}</b> squeak{squeaks === 1 ? '' : 's'} · <b>{eaten}</b> crumb{eaten === 1 ? '' : 's'} eaten</span>
 	</div>
-</ToyCard>
+</section>
 
 <style>
+	section { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--border); }
+	h2 { font-size:1.85rem; font-weight:500; }
+	section > p { color:var(--muted); margin:.25rem 0 1.15rem; }
+	.toy-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.85rem; }
+	.toy-row button { cursor:pointer; background:var(--panel); border:1px solid var(--border); padding:.65rem .8rem; color:var(--text); font:500 .84rem var(--font-text); }
+	.toy-row button:hover { color:var(--accent); border-color:currentColor; }
+
 	.pond {
 		position: relative;
 		height: 15rem;

@@ -23,7 +23,7 @@ const ROOT = join(__dirname, '..');
 const TMP = join(ROOT, '.tmp-moxel');
 const STATIC_OUT = join(ROOT, 'static', 'Moxel');
 const SIGNAL_OUT = join(ROOT, 'services', 'moxel-signal');
-const ZIP_URL = 'https://github.com/Qrytics/Moxel/archive/refs/heads/main.zip';
+const ZIP_URL = 'https://github.com/Qrytics-2A/Moxel/archive/refs/heads/main.zip';
 const BASE = '/Moxel/';
 
 function run(cmd, cwd = ROOT, env = {}) {

@@ -145,7 +145,7 @@ portfolioSite/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Qrytics/portfolioSite.git
+git clone https://github.com/Qrytics-2A/portfolioSite.git
 cd portfolioSite
 
 # 2. Install dependencies
