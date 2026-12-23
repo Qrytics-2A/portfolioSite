@@ -16,6 +16,7 @@ export type SoundId =
 	// IntersectionObserver): sounds only ever answer a genuine user interaction, and there is no
 	// site-wide mute.
 	| 'timeline-tick'
+	| 'duck-quack'
 	| 'confetti-pop' // GitHub chart explosion
 	| 'typing-key' // Typing test keypress
 	| 'typing-complete' // Typing test finish
@@ -44,6 +45,7 @@ class SoundManager {
 
 	private loadSounds() {
 		const soundFiles: Record<SoundId, string> = {
+			'duck-quack': '/sounds/duck-quack.mp3',
 			'timeline-tick': '/sounds/tick.mp3',
 			'confetti-pop': '/sounds/pop.mp3',
 			'typing-key': '/sounds/key.mp3',

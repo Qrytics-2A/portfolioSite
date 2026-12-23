@@ -9,10 +9,10 @@
 <div class="page">
 	<section class="section">
 		<div class="shell">
-			<h1 class="title">Certifications</h1>
+			<h1 class="title">certifications</h1>
 			<p class="subtitle">
 				{certifications.length} credentials across {groupedCertifications.length} issuers — AI agents, quantum computing,
-				deep learning, data and cloud.
+				deep learning, data and cloud. The highlighted four are the ones I'm proudest of; tap one.
 			</p>
 
 			<FeaturedCerts />
@@ -38,10 +38,10 @@
 	}
 
 	.title {
-		margin: 0 0 1rem;
-		font: 600 clamp(2.6rem, 5vw, 4.5rem)/1.05 var(--font-text);
-		letter-spacing: -.055em;
-		color: var(--text);
+		margin: 0 0 0.35rem;
+		font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+		letter-spacing: 0.02em;
+		text-transform: lowercase;
 	}
 
 	.subtitle {

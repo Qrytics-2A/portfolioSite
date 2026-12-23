@@ -42,7 +42,7 @@
 	// When the feed is stale we still show the newest few — they're real, just not recent — but under
 	// an honest heading rather than silently relabelling old work as "this week".
 	const shown = $derived(isStale ? sorted.slice(0, 3) : fresh.slice(0, 3));
-	const heading = $derived(isStale ? 'Recent GitHub activity ↗' : 'On GitHub this week ↗');
+	const heading = $derived(isStale ? 'recent activity ↗' : 'currently building (this week) ↗');
 
 	const lastActive = $derived.by(() => {
 		const newest = sorted[0];

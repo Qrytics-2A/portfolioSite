@@ -274,31 +274,7 @@ export const sfx = {
 		const v = violin(freq);
 		setTimeout(() => v?.release(), 420);
 	},
-	quack: () => {
-		const a = audio();
-		if (!a) return;
-		const t = a.c.currentTime;
-		const f = a.c.createBiquadFilter();
-		f.type = 'bandpass';
-		f.Q.value = 3.5;
-		f.frequency.setValueAtTime(1300, t);
-		f.frequency.exponentialRampToValueAtTime(800, t + 0.18);
-		const g = a.c.createGain();
-		g.gain.setValueAtTime(0.0001, t);
-		g.gain.exponentialRampToValueAtTime(0.9, t + 0.015);
-		g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-		f.connect(g).connect(a.o);
-		for (const d of [0, 7]) {
-			const o = a.c.createOscillator();
-			o.type = 'sawtooth';
-			o.detune.value = d;
-			o.frequency.setValueAtTime(520, t);
-			o.frequency.exponentialRampToValueAtTime(330, t + 0.18);
-			o.connect(f);
-			o.start(t);
-			o.stop(t + 0.22);
-		}
-	},
+
 	splash: (size = 1) => {
 		const s = Math.min(1, Math.max(0.2, size));
 		burst({ dur: 0.12 + 0.25 * s, vol: 0.35 * s, type: 'lowpass', freq: 1800 });

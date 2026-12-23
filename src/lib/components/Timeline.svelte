@@ -130,7 +130,7 @@
 
 <section class="timeline" id="timeline" aria-label="Career timeline">
 	<div class="timeline__inner">
-		<h2 class="section-heading">Experience</h2>
+		<h2 class="section-heading">Timeline</h2>
 		<div class="track" bind:this={timelineRef}>
 			{#each sortedEvents as event, i (event.label)}
 				<div
@@ -173,9 +173,8 @@
 
 	.section-heading {
 		margin: 0 0 2rem;
-		font: 500 clamp(1.6rem, 3vw, 2.35rem)/1.2 var(--font-text);
-		letter-spacing: -.035em;
-		color: var(--text);
+		font: 700 .75rem var(--font-mono);
+		color: var(--accent);
 	}
 
 	.track {

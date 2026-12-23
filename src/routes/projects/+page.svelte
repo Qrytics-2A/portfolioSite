@@ -263,7 +263,7 @@
 <div class="page">
 	<section id="projects" aria-labelledby="projects-title" class:is-collapsed={isCollapsed}>
 		<div class="intro">
-			<h1 class="title" id="projects-title">Projects</h1>
+			<h1 class="title" id="projects-title">projects</h1>
 
 			<div class="filter-row">
 				<label class="filter">
@@ -371,10 +371,12 @@
 
 	/* Same treatment as the /games title, so the two index pages read as a pair. */
 	.title {
-		margin: 0 0 1rem;
-		font: 600 clamp(2.6rem, 5vw, 4.5rem)/1.05 var(--font-text);
-		letter-spacing: -.055em;
+		margin: 0 0 0.85rem;
+		font-family: var(--font-mono);
+		font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+		letter-spacing: 0.02em;
 		color: var(--text);
+		text-transform: lowercase;
 	}
 
 	.filter-row {

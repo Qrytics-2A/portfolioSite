@@ -1,14 +1,12 @@
 <script lang="ts">
 	import '@fontsource-variable/jetbrains-mono/wght.css';
-	import '@fontsource/ibm-plex-sans/latin-400.css';
-	import '@fontsource/ibm-plex-sans/latin-500.css';
-	import '@fontsource/ibm-plex-sans/latin-600.css';
 	import '../app.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolveSeo } from '$lib/data/seo';
 	import type { Project } from '$lib/data/projects';
+	import ScrollProgress from '$lib/components/ScrollProgress.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import Toast from '$lib/components/Toast.svelte';
@@ -87,7 +85,7 @@
 	{/if}
 </svelte:head>
 
-
+<ScrollProgress />
 <Nav />
 
 <main id="main">

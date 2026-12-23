@@ -50,11 +50,8 @@
 <div class="page">
 	<section class="section">
 		<div class="shell">
-			<h1 class="title">About me</h1>
-			<p class="subtitle">I’m Mario, an electrical and software engineer in Pittsburgh. At Carnegie Mellon, I built a smart home system that connected ESP32 sensors to a dashboard over MQTT. I like working on both ends of that connection, from the firmware on a room sensor to the interface someone uses to check it.</p>
-			<p class="subtitle">I graduated in May 2026 and joined IBM as an associate consultant. I also speak Spanish.</p>
-			<h2>Friends and family</h2>
-			<p class="subtitle">A few moments away from the keyboard.</p>
+			<h1 class="title">about me</h1>
+			<p class="subtitle">A few snapshots with friends and family.</p>
 
 			<div class="grid gallery" role="list">
 				{#each aboutPhotos as photo, i (photo.src)}
@@ -205,17 +202,18 @@
 	}
 
 	.title {
-		margin: 0 0 1rem;
-		font: 600 clamp(2.6rem, 5vw, 4.5rem)/1.05 var(--font-text);
-		letter-spacing: -.055em;
+		margin: 0 0 0.35rem;
+		font-family: var(--font-mono);
+		font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+		letter-spacing: 0.02em;
 		color: var(--text);
+		text-transform: lowercase;
 	}
 
 	.subtitle {
 		margin: 0 0 1.25rem;
 		color: var(--muted);
-		max-width: 65ch;
-		font-size: 1.125rem;
+		max-width: 80ch;
 		line-height: 1.7;
 	}
 

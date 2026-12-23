@@ -5,7 +5,6 @@
 	import { portal } from '$lib/utils/portal';
 	import { focusTrap } from '$lib/utils/focusTrap';
 	import { loadProjectsIndex, type ProjectIndexEntry } from '$lib/utils/projectsIndex';
-	import { SECRETS, secrets, loadSecrets, discover, overlays } from '$lib/utils/secrets.svelte';
 	import { setSoundOn, soundPref, loadSoundPref } from '$lib/utils/soundPref.svelte';
 
 	let { open = $bindable(false) } = $props();
@@ -64,7 +63,6 @@
 		'resume',
 		'certs',
 		'github',
-		'secrets',
 		'sound <on|off>',
 		'playground',
 		'clear',
@@ -192,8 +190,7 @@
 					'  exit                close terminal',
 					'',
 					'Fun:',
-					'  secrets             your progress hunting this site\'s secrets',
-					'  playground          jump to the toys on the home page',
+					'  playground          visit the duck pond',
 					'  sound [on|off]      mute or unmute every sound on the site',
 					'  (some commands are not listed here.)',
 					'',
@@ -346,32 +343,6 @@
 			lines.push({ type: 'output', text: 'Opening resume…' });
 			open = false;
 			assignAppLocation('/resume');
-		} else if (cmd === 'secrets') {
-			loadSecrets();
-			const list = SECRETS.map((sec) => {
-				const got = secrets.found.includes(sec.id);
-				return got ? `  [x] ${sec.name}` : `  [ ] ???  — ${sec.hint}`;
-			}).join('\n');
-			lines.push({
-				type: 'output',
-				text: `Secrets found: ${secrets.found.length}/${SECRETS.length}\n\n${list}`
-			});
-		} else if (cmd === 'sudo' || (cmd === 'rm' && args.includes('-rf'))) {
-			// Hidden: the classic.
-			lines.push({
-				type: 'error',
-				text:
-					cmd === 'sudo'
-						? `[sudo] password for visitor: ********\nvisitor is not in the sudoers file. This incident will be reported.`
-						: `rm: refusing to delete a portfolio that took this long to make.`
-			});
-			discover('sudo');
-		} else if (cmd === 'matrix' || cmd === 'neo') {
-			lines.push({ type: 'output', text: 'Wake up, Neo…  (Esc or click to leave)' });
-			open = false;
-			overlays.matrix = true;
-			discover('matrix');
-			return;
 		} else if (cmd === 'sound' || cmd === 'mute' || cmd === 'unmute') {
 			loadSoundPref();
 			const arg = args[0]?.toLowerCase();
@@ -383,7 +354,7 @@
 				lines.push({ type: 'output', text: on ? '🔊 sound on' : '🔇 sound off — every toy is silent now' });
 			}
 		} else if (cmd === 'playground' || cmd === 'toys') {
-			lines.push({ type: 'output', text: 'Opening the playground…' });
+			lines.push({ type: 'output', text: 'Opening the pond…' });
 			open = false;
 			assignAppLocation('/#playground');
 			return;
@@ -405,7 +376,7 @@
 		} else if (cmd === ':q' || cmd === ':wq' || cmd === ':q!') {
 			lines.push({ type: 'output', text: 'you escaped vim. put that on your resume.' });
 		} else if (cmd === 'hello' || cmd === 'hi' || cmd === 'hey') {
-			lines.push({ type: 'output', text: `hey 👋 thanks for poking around. try \`secrets\`.` });
+			lines.push({ type: 'output', text: `type help to see available commands.` });
 		} else if (cmd === 'clear') {
 			lines = [{ type: 'output', text: 'Terminal cleared.' }];
 			scrollToBottom();

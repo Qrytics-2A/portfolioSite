@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { loadSoundPref, soundPref, toggleSound } from '$lib/utils/soundPref.svelte';
+	import PondLandscape from './PondLandscape.svelte';
+	import { playSound } from '$lib/utils/sound';
 	import { sfx } from '$lib/utils/synth';
 
 	/**
@@ -69,7 +71,7 @@
 	let quip = $state<string | null>(null);
 	let quipIndex = 0;
 	let quipTimer: ReturnType<typeof setTimeout> | undefined;
-	let squeaks = $state(0);
+	let quacks = $state(0);
 	let eaten = $state(0);
 
 	type View = {
@@ -100,6 +102,24 @@
 	let acc = 0;
 	let onScreen = false;
 	let reduced = $state(false);
+	const shores = ['Pine lodge', 'Reed pond', 'Beacon cove'];
+	const clampCamera = (x: number) => Math.max(-1, Math.min(1, x));
+	let camera = $state(0);
+	let destination = $state(0);
+	const sunX = $derived(W * (.76 - camera * .09));
+	let pan: { x: number; y: number; from: number; swiped: boolean } | null = null;
+	let activePointer: number | null = null;
+
+	function travel(direction: number) {
+		destination = clampCamera(destination + direction);
+		if (reduced) camera = destination;
+		else {
+			duck.facing = direction;
+			duck.vx = direction * 1.8;
+			until.flap = performance.now() + 340;
+		}
+	}
+
 
 	// ── Pond ──────────────────────────────────────────────────────────────────
 	function surface(x: number, t: number): number {
@@ -161,8 +181,8 @@
 
 	function squeeze() {
 		const now = performance.now();
-		sfx.squeak();
-		squeaks++;
+		playSound('duck-quack');
+		quacks++;
 		until.squash = now + 140;
 		until.beak = now + 160;
 		say();
@@ -175,7 +195,8 @@
 
 	function quack() {
 		const now = performance.now();
-		sfx.quack();
+		playSound('duck-quack');
+		quacks++;
 		until.beak = now + 220;
 		until.flap = now + 300;
 		say();
@@ -232,15 +253,14 @@
 		const hit = (speed: number) => {
 			if (speed > 6 && !dragging) {
 				sfx.squeak();
-				squeaks++;
 				until.squash = now + 120;
 				wallHits = [...wallHits.filter((x) => now - x < 1400), now];
 				if (speed > 11 || wallHits.length >= 3) until.dizzy = now + 1800;
 				else until.surprised = now + 500;
 			}
 		};
-		const minX = 34;
-		const maxX = W - 34;
+		const minX = 40;
+		const maxX = W - 40;
 		if (d.x < minX) {
 			d.x = minX;
 			hit(Math.abs(d.vx));
@@ -250,8 +270,8 @@
 			hit(Math.abs(d.vx));
 			d.vx = -Math.abs(d.vx) * 0.5;
 		}
-		if (d.y < 42) {
-			d.y = 42;
+		if (d.y < 50) {
+			d.y = 50;
 			hit(Math.abs(d.vy));
 			d.vy = Math.abs(d.vy) * 0.4;
 		} else if (d.y + BOTTOM > H - 3) {
@@ -365,7 +385,7 @@
 
 	function render(now: number) {
 		const d = duck;
-		const t = now / 1000;
+		const t = reduced ? 0 : now / 1000;
 		if (!reduced && now > nextBlink) {
 			until.blink = now + 130;
 			nextBlink = now + 2200 + Math.random() * 3600;
@@ -391,9 +411,9 @@
 			ly = (look.y - ey) / len;
 		}
 
-		const flapping = now < until.flap || dragging || (d.sub === 0 && !reduced);
+		const flapping = !reduced && (now < until.flap || dragging || d.sub === 0);
 		const wing = flapping ? -18 + Math.sin(t * 38) * 30 : Math.sin(t * 2.2) * 3;
-		const squash = now < until.squash ? 1 : 0;
+		const squash = !reduced && now < until.squash ? 1 : 0;
 		const shake = now < until.shake ? Math.sin(t * 60) * 9 * ((until.shake - now) / 520) : 0;
 		const paddling = d.sub > 0 && Math.abs(d.vx) > 0.15;
 
@@ -410,7 +430,7 @@
 			eye,
 			px: lx * d.facing * 1.3,
 			py: ly * 1.1,
-			beak: now < until.beak ? 22 : 0,
+			beak: !reduced && now < until.beak ? 22 : 0,
 			t,
 			alert: now < until.surprised && now >= until.dizzy,
 			back: pond.back,
@@ -428,6 +448,10 @@
 		const t = now / 1000;
 		while (acc >= 1000 / 60) {
 			acc -= 1000 / 60;
+			if (!pan && camera !== destination) {
+				const remaining = destination - camera;
+				camera = Math.abs(remaining) < .001 ? destination : camera + remaining * .076;
+			}
 			stepWater();
 			stepDuck(now, t);
 			stepCrumbs(now, t);
@@ -450,6 +474,7 @@
 		h = new Float32Array(n);
 		v = new Float32Array(n);
 		duck.x = view ? Math.min(Math.max(duck.x, 40), W - 40) : W / 2;
+		for (const crumb of crumbs) crumb.x = Math.min(W - 34, Math.max(34, crumb.x));
 		duck.y = waterY - BOTTOM + 12;
 		duck.vy = 0;
 		render(performance.now());
@@ -468,16 +493,16 @@
 	}
 
 	function down(e: PointerEvent) {
-		if (!wrap) return;
+		if (!wrap || e.button !== 0 || activePointer !== null) return;
+		activePointer = e.pointerId;
+		wrap.setPointerCapture(e.pointerId);
 		const p = local(e);
 		pointer = { ...p, t: performance.now() };
 		if (!onDuck(p)) {
-			// Underwater taps throw from the surface rather than spawning bread below it.
-			throwBread(p.x, Math.min(p.y, surface(p.x, performance.now() / 1000) - 4));
+			pan = { ...p, from: camera, swiped: false };
 			return;
 		}
 		e.preventDefault();
-		(e.currentTarget as Element).setPointerCapture(e.pointerId);
 		dragging = !reduced;
 		moved = false;
 		grab = { dx: p.x - duck.x, dy: p.y - duck.y };
@@ -490,6 +515,14 @@
 		if (!wrap) return;
 		const p = local(e);
 		const now = performance.now();
+		if (activePointer !== null && activePointer !== e.pointerId) return;
+		if (pan) {
+			const dx = pan.x - p.x;
+			if (Math.abs(dx) > 7) pan.swiped = true;
+			if (pan.swiped && !reduced) camera = clampCamera(pan.from + dx / W);
+			wrap.style.cursor = 'grabbing';
+			return;
+		}
 		// A fast swipe right past the duck startles it.
 		if (!dragging && pointer && !reduced) {
 			const speed = Math.hypot(p.x - pointer.x, p.y - pointer.y) / Math.max(now - pointer.t, 1);
@@ -507,7 +540,28 @@
 		samples = [...samples.slice(-5), { ...p, t: now }];
 	}
 
-	function up() {
+	function up(e: PointerEvent) {
+		if (activePointer !== e.pointerId) return;
+		activePointer = null;
+		if (wrap) wrap.style.cursor = '';
+		if (pan) {
+			const { x, y, from, swiped } = pan;
+			pan = null;
+			const dx = x - local(e).x;
+			if (e.type === 'pointerup') {
+				if (Math.abs(dx) >= Math.min(65, W * .14)) {
+					destination = Math.round(from);
+					travel(Math.sign(dx));
+				} else if (!swiped && Math.abs(y - local(e).y) < 10) {
+					throwBread(Math.max(34, Math.min(W - 34, x)), Math.min(y, surface(x, performance.now()/1000) - 4));
+				}
+			}
+			return;
+		}
+		if (e.type !== 'pointerup') {
+			dragging = false;
+			return;
+		}
 		if (!dragging) return;
 		dragging = false;
 		if (!moved) return squeeze();
@@ -527,7 +581,10 @@
 			squeeze();
 		} else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 			e.preventDefault();
-			if (reduced) return;
+			if (e.shiftKey || reduced) {
+				travel(e.key === 'ArrowLeft' ? -1 : 1);
+				return;
+			}
 			duck.vx += e.key === 'ArrowLeft' ? -2.6 : 2.6;
 			until.flap = now + 250;
 		} else if (e.key === 'ArrowUp') {
@@ -571,9 +628,16 @@
 	const bubbleTop = $derived(view ? (view.y - 92 >= 6 ? view.y - 92 : view.y + 28) : 0);
 </script>
 
-<section aria-labelledby="duck-title">
-	<h2 id="duck-title">Debug duck</h2>
-	<p>{reduced ? 'Tap the duck for a debugging prompt.' : 'Tap the duck for advice, drag it into the air, or tap the water to feed it.'}</p>
+<section id="duck" aria-labelledby="duck-title">
+	<div class="pond-header">
+		<h2 id="duck-title">Debug duck</h2>
+		<div class="travel">
+			<button type="button" aria-label="Pan left" disabled={destination === -1} onclick={() => travel(-1)}>←</button>
+			<span aria-live="polite">{shores[destination + 1]}</span>
+			<button type="button" aria-label="Pan right" disabled={destination === 1} onclick={() => travel(1)}>→</button>
+		</div>
+	</div>
+	<p>{reduced ? 'Tap the duck for a debugging prompt.' : 'Tap the duck for advice, drag it into the air, or tap the water to feed it.'} Swipe across the pond to explore.</p>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="pond"
@@ -582,6 +646,7 @@
 		onpointermove={move}
 		onpointerup={up}
 		onpointercancel={up}
+		onlostpointercapture={up}
 		onpointerleave={() => {
 			if (!dragging) {
 				pointer = null;
@@ -596,15 +661,20 @@
 					<stop offset="0.5" stop-color="#ffd23f" />
 					<stop offset="1" stop-color="#f0a800" />
 				</radialGradient>
+				<linearGradient id="{uid}-feather" x1="0" y1="0" x2="0" y2="1">
+					<stop stop-color="#fff593"/>
+					<stop offset=".58" stop-color="#ffd33b"/>
+					<stop offset="1" stop-color="#f6a714"/>
+				</linearGradient>
+				<linearGradient id="{uid}-bill" x1="0" y1="0" x2="0" y2="1">
+					<stop stop-color="#ffb23c"/><stop offset="1" stop-color="#f87218"/>
+				</linearGradient>
 				<linearGradient id="{uid}-water" x1="0" y1="0" x2="0" y2="1">
 					<stop offset="0" class="water-top" />
 					<stop offset="1" class="water-deep" />
 				</linearGradient>
 			</defs>
-			<circle cx={W * .78} cy={waterY - 54} r="23" fill="#f3aa56" />
-			<path d={`M0 ${waterY} Q${W*.18} ${waterY-90} ${W*.43} ${waterY-24} T${W} ${waterY-30} V${H} H0Z`} fill="var(--accent)" opacity=".1"/>
-			<path d={`M0 ${waterY-32} Q${W*.3} ${waterY+14} ${W*.6} ${waterY-18} T${W} ${waterY-14} V${H} H0Z`} fill="var(--accent)" opacity=".13"/>
-
+			<PondLandscape width={W} horizon={waterY} {camera} {sunX} />
 			{#if view}
 				<path class="water water--back" d={view.back} />
 
@@ -621,17 +691,22 @@
 							<path transform="rotate({view.feet} -6 13)" d="M-6 13 L-13 22 L-8 20.5 L-5.5 23.5 L-2.5 19.5 L1.5 21 Z" />
 							<path transform="rotate({-view.feet} 6 13)" d="M6 13 L-1 22 L4 20.5 L6.5 23.5 L9.5 19.5 L13.5 21 Z" />
 						</g>
-						<path class="duck" fill="url(#{uid}-body)" d="M-27 -6 C-33 -11 -36 -20 -31 -24 C-29 -16 -24 -12 -20 -11 Z" />
-						<path
-							class="duck"
-							fill="url(#{uid}-body)"
-							d="M-30 -2 C-30 -14 -20 -19 -6 -17 C4 -16 10 -12 17 -11 C28 -10 33 -2 31 6 C28 16 16 19 0 19 C-16 19 -28 15 -31 6 C-32 3 -31 0 -30 -2 Z"
-						/>
-						<path class="wing" transform="rotate({view.wing} 4 -7)" d="M-17 -5 C-11 -13 3 -13 9 -5 C7 3 -5 7 -15 3 C-18 1 -19 -2 -17 -5 Z" />
-						<circle class="duck" fill="url(#{uid}-body)" cx="12" cy="-25" r="14" />
-						<path class="beak" transform="rotate({view.beak} 24 -23)" d="M24 -23.5 C29 -23 35 -23 37.5 -22 C34 -18.5 28 -18.5 24 -20 Z" />
-						<path class="beak" d="M23 -28 C31 -31 39 -28 39 -24.5 C34 -23 28 -23 24 -23.5 Z" />
-						<ellipse class="cheek" cx="20" cy="-20.5" rx="3.2" ry="1.9" />
+						<!-- A single contour keeps the neck joined to the chest when the duck pitches. -->
+						<path class="duck" fill="url(#{uid}-body)"
+							d="M-31-19Q-25-13-17-15Q-10-17-3-15Q1-14-2-20C-9-35 7-45 18-40Q26-37 27-28Q29-19 22-15Q18-13 25-10C36-4 34 9 22 15C10 21-17 21-26 11Q-33 5-30-5Q-36-9-35-15L-29-12Z"/>
+						<path fill="#ffe780" stroke="#dd950e" stroke-width=".8" stroke-linejoin="round"
+							d="M3-39Q-2-40-3-45Q2-42 6-43Q4-46 6-48Q9-44 14-41"/>
+						<path fill="#fff8cc" opacity=".65" d="M-2-27Q-1-38 10-38Q3-34 3-28Q1-23-2-27"/>
+						<path fill="#fff3a6" opacity=".68" d="M16-11Q30-7 30 2Q24 14 5 13Q18 7 16-11"/>
+						<g transform="rotate({view.wing} 5 -6)">
+							<path fill="#c97a09" opacity=".32" d="M-24-6Q-4-15 10-4C11 10-19 11-24-6"/>
+							<path class="wing" fill="url(#{uid}-feather)" d="M-25-11Q-20-8-10-12C4-17 14-6 7 1Q1 8-9 5L-7 3Q-16 5-19-1L-15-2Q-23-3-25-11Z"/>
+							<path fill="none" stroke="#fff6ae" stroke-linecap="round" stroke-width="1.7" d="M-15-8Q-4-13 2-9M-9-4Q-4-6-2-5"/>
+						</g>
+						<path class="beak" transform="rotate({view.beak} 24 -23)" d="M24-24Q30-22 38-24Q35-17 24-20Z"/>
+						<path stroke="#d76a11" stroke-width=".7" fill="url(#{uid}-bill)" d="M23-26Q25-31 30-28Q33-26 39-27Q42-22 32-22Q22-21 23-26Z"/>
+						<ellipse cx="29" cy="-26.5" rx="1.15" ry=".7" fill="#ad500d"/>
+						<ellipse class="cheek" cx="13" cy="-21.5" rx="4.4" ry="2.6"/>
 						{#if view.eye === 'blink'}
 							<path class="lid" d="M14 -29 Q17 -27 20 -29" />
 						{:else if view.eye === 'happy'}
@@ -642,8 +717,8 @@
 							<circle class="sclera" cx="17" cy="-29.5" r="4.2" />
 							<circle class="pupil" cx={17 + view.px} cy={-29.5 + view.py} r="1.9" />
 						{:else}
-							<circle class="pupil" cx={17 + view.px * 0.6} cy={-29 + view.py * 0.6} r="2.7" />
-							<circle class="glint" cx={17.9 + view.px * 0.6} cy={-30 + view.py * 0.6} r="0.85" />
+							<circle class="pupil" cx={17 + view.px * 0.6} cy={-29 + view.py * 0.6} r="3.4" />
+							<circle class="glint" cx={17.9 + view.px * 0.6} cy={-30 + view.py * 0.6} r="1.12" />
 						{/if}
 					</g>
 				</g>
@@ -663,12 +738,41 @@
 				<path class="water water--front" fill="url(#{uid}-water)" d={view.front} />
 				<path class="surface" d={view.line} />
 				{#each [0,1,2,3,4,5,6] as i}
-					<ellipse cx={W*.78 + 5*Math.sin(i*4)} cy={waterY+9+i*9} rx={22-i*2} ry="1.3" fill="#ffcd86" opacity={.74-i*.08}/>
+					<ellipse cx={sunX + 5*Math.sin(i*4 + view.t*1.6)} cy={waterY+9+i*9} rx={22-i*2} ry="1.3" fill="var(--shine)" opacity={.74-i*.08}/>
 				{/each}
 				{#if Math.abs(view.y - waterY) < 16}
 					<ellipse cx={view.x} cy={waterY+6} rx="38" ry="4" fill="none" stroke="white" opacity=".48" />
 				{/if}
 
+				<!-- Short glints follow the wave phase. A small shoal patrols the shallows. -->
+				<g stroke="var(--shine)" stroke-linecap="round" opacity=".34">
+					{#each [0,1,2,3,4,5,6,7,8,9,10,11] as i}
+						{@const x = W*((i*37%97)/100) + 7*Math.sin(view.t+i*17)}
+						<path d={`M${x} ${waterY+15+(i*41%73)}h${5+i%5*3}`} />
+					{/each}
+				</g>
+				<g fill="var(--bank)" opacity=".32">
+					{#each [0,1,2] as i}
+						{@const phase = view.t*.28 + i*.12}
+						<g transform="translate({W*(.5+.29*Math.sin(phase))+i*13} {H-32-i*13+4*Math.sin(view.t+i)}) scale({Math.cos(phase) < 0 ? -1 : 1} 1)">
+							<path d="M-6 0Q0-6 8 0Q0 6-6 0L-11 4V-4Z"/>
+						</g>
+					{/each}
+				</g>
+				<!-- Lily pads along the near bank move faster than the far shore. -->
+				{#each [-1,0,1] as shore}
+					<g transform="translate({(shore-camera)*W*1.18} {H-28})">
+						{#each [.06,.135,.9,.97] as x,i}
+							<g transform="translate({W*x} {Math.sin(view.t*1.5+i)*1.6+(i%2)*13}) scale({.72+.13*i})">
+								<path fill="var(--pad)" stroke="var(--leaf)" d="M-18 0A18 6 0 1 0-14-4L0 0Z"/>
+								{#if (i===0 && shore!==1) || (i===2 && shore===-1)}
+									<path fill="#ffb3c2" d="M0-1Q-9 0-11-8L-4-6Q-4-11 0-14Q4-11 4-6L11-8Q9 0 0-1"/>
+									<ellipse cy="-5" rx="3" ry="2" fill="#ffe294"/>
+								{/if}
+							</g>
+						{/each}
+					</g>
+				{/each}
 				{#each view.drops as p, i (i)}
 					<circle class="drop" cx={p.x} cy={p.y} r="1.8" />
 				{/each}
@@ -699,21 +803,32 @@
 		<button type="button" class="toy-btn" onclick={quack}>Quack</button>
 		<button type="button" class="toy-btn" onclick={() => throwBread()}>Throw bread</button>
 		<button type="button" aria-pressed={soundPref.enabled} onclick={() => toggleSound()}>Sound {soundPref.enabled ? 'on' : 'off'}</button>
-		<span class="stats"><b>{squeaks}</b> squeak{squeaks === 1 ? '' : 's'} · <b>{eaten}</b> crumb{eaten === 1 ? '' : 's'} eaten</span>
+		<span class="stats"><b>{quacks}</b> quack{quacks === 1 ? '' : 's'} · <b>{eaten}</b> crumb{eaten === 1 ? '' : 's'} eaten</span>
 	</div>
 </section>
 
 <style>
-	section { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--border); }
+	section { max-width:var(--page-max); margin:0 auto; padding:2.5rem clamp(1rem,4vw,3rem); scroll-margin-top:5rem; }
+	.pond-header, .travel { display:flex; align-items:center; gap:.65rem; }
+	.pond-header { justify-content:space-between; flex-wrap:wrap; }
+	.travel span { min-width:11ch; text-align:center; font-size:.875rem; }
+	.travel button { font:inherit; border:1px solid var(--border); background:var(--panel); color:var(--accent-text); width:2.75rem; height:2.75rem; cursor:pointer; }
+	.travel button:disabled { opacity:.35; cursor:default; }
+	.travel button:enabled:hover { border-color:var(--accent); }
+	@media(max-width:450px) { .travel { width:100%; justify-content:space-between; } }
 	h2 { font-size:1.85rem; font-weight:500; }
 	section > p { color:var(--muted); margin:.25rem 0 1.15rem; }
 	.toy-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.85rem; }
-	.toy-row button { cursor:pointer; background:var(--panel); border:1px solid var(--border); padding:.65rem .8rem; color:var(--text); font:500 .84rem var(--font-text); }
+	.toy-row button { cursor:pointer; background:var(--panel); border:1px solid var(--border); padding:.65rem .8rem; color:var(--text); font:500 .84rem var(--font-mono); }
 	.toy-row button:hover { color:var(--accent); border-color:currentColor; }
 
 	.pond {
 		position: relative;
-		height: 15rem;
+		--zenith:#101b39; --haze:#344b76; --glow:#977f97; --shine:#e6f6ff;
+		--ridge:#3a5074; --hill:#273f5a; --bank:#132c3d; --fir:#1c3946;
+		--rush:#9d6853; --window:#ffda86; --roof:#1d2736; --whitewash:#bed1df;
+		--paint:#b35a56; --leaf:#558c85; --pad:#20615e;
+		height: clamp(16rem, 23vw, 20rem);
 		overflow: hidden;
 		border: 1px solid var(--border);
 		background:
@@ -721,10 +836,14 @@
 			color-mix(in srgb, var(--ink-black) 22%, var(--panel-2));
 		touch-action: none;
 		user-select: none;
-		cursor: crosshair;
+		cursor: grab;
 	}
 
 	:global([data-theme='light']) .pond {
+		--zenith:#a9d9f5; --haze:#ffe1ba; --glow:#ffd19b; --shine:#ffe7a9;
+		--ridge:#b4becc; --hill:#7da4ad; --bank:#34645e; --fir:#527f73;
+		--rush:#9a5843; --window:#a8e1ef; --roof:#38454e; --whitewash:#fff4df;
+		--paint:#db5342; --leaf:#94c579; --pad:#438966;
 		background:
 			radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--paper-white) 70%, transparent), transparent 70%),
 			color-mix(in srgb, #9fd3ff 25%, var(--panel-2));
@@ -769,12 +888,13 @@
 	}
 
 	.duck {
-		stroke: #d08a00;
+		stroke: #c47b09;
+		stroke-linejoin: round;
 		stroke-width: 0.9;
 	}
 
 	.wing {
-		fill: #f2b200;
+		stroke-linejoin: round;
 		stroke: #c98400;
 		stroke-width: 0.9;
 	}
