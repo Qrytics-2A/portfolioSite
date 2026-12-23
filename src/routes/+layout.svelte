@@ -10,6 +10,7 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import Jukebox from '$lib/components/jukebox/Jukebox.svelte';
 	import { resetScrollLock } from '$lib/utils/scrollLock';
 
 	let { children } = $props();
@@ -101,3 +102,4 @@
 	rendered in the identical pixel position.
 -->
 <Toast />
+<Jukebox />

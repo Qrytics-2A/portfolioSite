@@ -236,7 +236,6 @@
 
 	onMount(() => {
 		loadSoundPref();
-		void loadApi().catch(() => {});
 		const saved = Number(getLocalItem('jukebox-volume'));
 		if (Number.isFinite(saved) && saved >= 0 && saved <= 1 && getLocalItem('jukebox-volume') !== null) volume = saved;
 		return () => {
